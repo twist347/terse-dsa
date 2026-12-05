@@ -681,14 +681,14 @@ static inline tda_List *tda_list_typed_mut_(tda_List *self, [[maybe_unused]] tda
 // take the first node before idx and node can shadow names in self
 // the middle loop ends the walk after a break from the node loop
 #define TDA_LIST_WALK_INDEXED_(NodeT, idx, node, self, front, next, first) \
-    for (NodeT *first = front(self); first;)                              \
-        for (size_t idx = 0; first; first = nullptr)                      \
+    for (NodeT *first = front(self); first;)                               \
+        for (size_t idx = 0; first; first = nullptr)                       \
             for (NodeT *node = first; node; node = next(node), ++idx)
 
 #define TDA_LIST_WALK_INDEXED_SAFE_(NodeT, idx, node, self, front, next, first, after) \
-    for (NodeT *first = front(self); first;)                                         \
-        for (size_t idx = 0; first; first = nullptr)                                 \
-            for (NodeT *node = first, *after = next(node); node;                      \
+    for (NodeT *first = front(self); first;)                                           \
+        for (size_t idx = 0; first; first = nullptr)                                   \
+            for (NodeT *node = first, *after = next(node); node;                       \
                  node = after, after = node ? next(node) : nullptr, ++idx)
 /// @endcond
 
@@ -698,42 +698,42 @@ static inline tda_List *tda_list_typed_mut_(tda_List *self, [[maybe_unused]] tda
 /// @param self the list, evaluated once before 'idx' and 'node' are bound
 /// @copydetails TDA_LIST_FOR_EACH
 #define TDA_LIST_FOR_EACH_INDEXED(idx, node, self) \
-    TDA_LIST_WALK_INDEXED_(                       \
-        const tda_ListNode,                       \
-        idx,                                      \
-        node,                                     \
-        self,                                     \
-        tda_list_front_node,                      \
-        tda_list_node_next,                       \
-        TDA_LINE_NAME_(tda_list_first_)           \
+    TDA_LIST_WALK_INDEXED_(                        \
+        const tda_ListNode,                        \
+        idx,                                       \
+        node,                                      \
+        self,                                      \
+        tda_list_front_node,                       \
+        tda_list_node_next,                        \
+        TDA_LINE_NAME_(tda_list_first_)            \
     )
 
 /// the same walk over positions that may be written through
 /// @copydetails TDA_LIST_FOR_EACH_INDEXED
 #define TDA_LIST_FOR_EACH_INDEXED_MUT(idx, node, self) \
-    TDA_LIST_WALK_INDEXED_(                           \
-        tda_ListNode,                                 \
-        idx,                                          \
-        node,                                         \
-        self,                                         \
-        tda_list_front_node_mut,                      \
-        tda_list_node_next_mut,                       \
-        TDA_LINE_NAME_(tda_list_first_)               \
-    )
-
-/// the indexed walk that takes the next position before the body runs
-/// @copydetails TDA_LIST_FOR_EACH_SAFE
-/// @param idx the name of the zero-based visit index, a size_t
-#define TDA_LIST_FOR_EACH_INDEXED_SAFE(idx, node, self) \
-    TDA_LIST_WALK_INDEXED_SAFE_(                       \
+    TDA_LIST_WALK_INDEXED_(                            \
         tda_ListNode,                                  \
         idx,                                           \
         node,                                          \
         self,                                          \
         tda_list_front_node_mut,                       \
         tda_list_node_next_mut,                        \
-        TDA_LINE_NAME_(tda_list_first_),               \
-        TDA_LINE_NAME_(after_)                         \
+        TDA_LINE_NAME_(tda_list_first_)                \
+    )
+
+/// the indexed walk that takes the next position before the body runs
+/// @copydetails TDA_LIST_FOR_EACH_SAFE
+/// @param idx the name of the zero-based visit index, a size_t
+#define TDA_LIST_FOR_EACH_INDEXED_SAFE(idx, node, self) \
+    TDA_LIST_WALK_INDEXED_SAFE_(                        \
+        tda_ListNode,                                   \
+        idx,                                            \
+        node,                                           \
+        self,                                           \
+        tda_list_front_node_mut,                        \
+        tda_list_node_next_mut,                         \
+        TDA_LINE_NAME_(tda_list_first_),                \
+        TDA_LINE_NAME_(after_)                          \
     )
 
 /// tda_list_find from a value rather than an address

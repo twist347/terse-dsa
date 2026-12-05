@@ -66,11 +66,9 @@ typedef struct {
 /// 'elem' a type's layout. These checks stay active under TDA_HARDENED.
 /// @param s the view, of either type; evaluated more than once, so pass a name, not a call
 ///          or an expression with a side effect. With NDEBUG alone it is not evaluated.
-#define TDA_SPAN_ASSERT(s)                                                \
-    (TDA_EXPECT(tda_layout_is_type((s).elem)),                             \
-     TDA_EXPECT((s).data                                                 \
-         ? ((uintptr_t) (s).data & ((s).elem.align - 1)) == 0              \
-         : (s).len == 0))
+#define TDA_SPAN_ASSERT(s)                     \
+    (TDA_EXPECT(tda_layout_is_type((s).elem)), \
+     TDA_EXPECT((s).data ? ((uintptr_t) (s).data & ((s).elem.align - 1)) == 0 : (s).len == 0))
 
 /// @}
 
