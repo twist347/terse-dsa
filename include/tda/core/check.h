@@ -32,8 +32,8 @@
 #ifdef TDA_HARDENED
     #define TDA_EXPECT(...) TDA_CHECK(__VA_ARGS__)
 #else
-    /// a precondition whose breach is out-of-bounds memory: TDA_CHECK under
-    /// TDA_HARDENED, assert otherwise
+    /// a precondition whose breach can cause undefined behavior.
+    /// Uses TDA_CHECK under TDA_HARDENED and assert otherwise.
     /// @param ... the condition, as in TDA_CHECK
     #define TDA_EXPECT(...) assert(__VA_ARGS__)
 #endif

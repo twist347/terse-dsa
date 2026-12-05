@@ -20,7 +20,8 @@
 /// within a major, the draws built on it within a minor. Nothing here is thread-safe,
 /// and every draw mutates.
 ///
-/// Every draw is uniform over its range, with no modulo bias; see tda_rng_u32_max.
+/// Bounded integer draws avoid modulo bias. Floating-point range functions scale a
+/// draw from [0, 1) and round the result.
 ///
 /// @par Example
 /// @snippet core/example_rng.c seed
@@ -126,17 +127,18 @@ float tda_rng_f32(tda_Rng *self);
 [[nodiscard]] TDA_API
 double tda_rng_f64(tda_Rng *self);
 
-/// uniform in [lo, hi)
+/// scales a tda_rng_f32 draw into [lo, hi)
 /// @param self the generator
 /// @param lo the low end, included
 /// @param hi the high end, excluded; asserts both ends and hi - lo are finite and
 ///           lo <= hi; lo == hi returns lo
-/// @return the value; a result that rounds up to 'hi' is moved back below it
+/// @return the rounded value. A result that rounds up to 'hi' is moved back below it
+///         when lo < hi. Representable values can have different probabilities.
 /// @bigo{1}
 [[nodiscard]] TDA_API
 float tda_rng_f32_range(tda_Rng *self, float lo, float hi);
 
-/// uniform in [lo, hi)
+/// scales a tda_rng_f64 draw into [lo, hi)
 /// @copydetails tda_rng_f32_range
 [[nodiscard]] TDA_API
 double tda_rng_f64_range(tda_Rng *self, double lo, double hi);

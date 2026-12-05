@@ -35,6 +35,7 @@ DEFINE_CMP_FORM(u32, uint32_t)
 DEFINE_CMP_FORM(u64, uint64_t)
 DEFINE_CMP_FORM(size, size_t)
 DEFINE_CMP_FORM(ptrdiff, ptrdiff_t)
+DEFINE_CMP_FORM(bool, bool)
 DEFINE_CMP_FORM(char, char)
 DEFINE_CMP_FORM(f32, float)
 DEFINE_CMP_FORM(f64, double)
@@ -121,6 +122,10 @@ static void test_cmp_ptrdiff_orders_and_survives_the_extremes() {
 
 // Plain char varies by target; this comparator orders it as unsigned char,
 // matching strcmp even for bytes above 0x7f.
+static void test_cmp_bool_orders_false_before_true() {
+    expect_order(cmp_bool(false, true), cmp_bool(false, false), cmp_bool(true, false));
+}
+
 static void test_cmp_char_orders_as_unsigned_char_on_every_target() {
     constexpr char high = (char) 200;
     constexpr char low = 100;
@@ -240,6 +245,7 @@ static void test_eq_covers_every_ready_made_type() {
     expect_eq(tda_eq_u64, nullptr, &(uint64_t){UINT64_MAX}, &(uint64_t){UINT64_MAX}, &(uint64_t){0});
     expect_eq(tda_eq_ptrdiff, nullptr, &(ptrdiff_t){-1}, &(ptrdiff_t){-1}, &(ptrdiff_t){1});
     expect_eq(tda_eq_f32, nullptr, &(float){1.5f}, &(float){1.5f}, &(float){2.5f});
+    expect_eq(tda_eq_bool, nullptr, &(bool){true}, &(bool){true}, &(bool){false});
 }
 
 /* ========== descending ========== */
@@ -276,6 +282,7 @@ static void test_descending_covers_every_ready_made_type() {
     expect_desc(tda_cmp_desc_u64, nullptr, &(uint64_t){1}, &(uint64_t){2});
     expect_desc(tda_cmp_desc_size, nullptr, &(size_t){1}, &(size_t){2});
     expect_desc(tda_cmp_desc_ptrdiff, nullptr, &(ptrdiff_t){-1}, &(ptrdiff_t){1});
+    expect_desc(tda_cmp_desc_bool, nullptr, &(bool){false}, &(bool){true});
     expect_desc(tda_cmp_desc_char, nullptr, &(char){'a'}, &(char){'b'});
     expect_desc(tda_cmp_desc_f32, nullptr, &(float){1.5f}, &(float){2.5f});
 }
@@ -329,6 +336,7 @@ int main() {
 
     RUN_TEST(test_cmp_ptrdiff_orders_and_survives_the_extremes);
 
+    RUN_TEST(test_cmp_bool_orders_false_before_true);
     RUN_TEST(test_cmp_char_orders_as_unsigned_char_on_every_target);
     RUN_TEST(test_cmp_char_sorts_letters);
 

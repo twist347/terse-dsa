@@ -28,8 +28,8 @@ runtime dependencies.
 
 ## Example
 
-A vector allocated entirely in a caller-provided buffer, then searched through the same
-span API used for plain arrays:
+A vector stored in a caller-provided `int32_t` array. The example sorts and searches it
+through the span API.
 
 ```c
 #include "tda/tda.h"
@@ -37,8 +37,8 @@ span API used for plain arrays:
 #include <stdio.h>
 
 int main() {
-    unsigned char mem[1024];
-    tda_Arena arena = tda_arena_init_buf(mem, sizeof(mem));
+    int32_t mem[256];
+    tda_Arena arena = tda_arena_init_buf(&mem, sizeof mem);
 
     tda_Vec vec;
     if (TDA_STATUS_IS_ERR(TDA_VEC_OF(int32_t, tda_arena_to_al(&arena), &vec, 5, 3, 1, 4, 2))) {
@@ -143,13 +143,19 @@ Set options before adding tda:
 | `TDA_BUILD_TEST` | on at top level, off as a dependency | the unit tests, run by `ctest` |
 | `TDA_BUILD_EXAMPLE` | on at top level, off as a dependency | the examples the reference quotes |
 | `TDA_BUILD_BENCH` | off | the benchmarks |
-| `TDA_HARDENED` | off | keeps the bounds, emptiness and range checks in release |
+| `TDA_HARDENED` | off | keeps `TDA_EXPECT` checks active in release |
 
 ## Diagnostics
 
-`TDA_HARDENED=ON` retains bounds, emptiness and range checks in release builds: an invalid
-index aborts instead of reading out of bounds. [example_check.c](https://github.com/twist347/terse-dsa/blob/main/example/core/example_check.c)
-compares debug, release and hardened behavior.
+| Check | Debug | Release | Release with `TDA_HARDENED=ON` |
+|---|---|---|---|
+| `assert` | Active | Off | Off |
+| `TDA_EXPECT` | Active | Off | Active |
+| `TDA_CHECK` | Active | Active | Active |
+
+The Release columns assume `NDEBUG`. An active check aborts if its condition fails.
+See [runtime checks](docs/contracts.md) for examples of what Hardened covers and what
+is checked only in Debug.
 
 The debug allocator wraps another allocator and checks block layouts, double frees and
 writes outside live blocks. It can also report leaks, stop at a chosen allocation and

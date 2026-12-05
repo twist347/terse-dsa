@@ -116,6 +116,13 @@ int tda_cmp_f32(const void *lhs, const void *rhs, void *ctx);
 [[nodiscard]] TDA_API
 int tda_cmp_f64(const void *lhs, const void *rhs, void *ctx);
 
+/* ========== bool ========== */
+
+/// two bools, with false before true
+/// @copydetails tda_cmp_i8
+[[nodiscard]] TDA_API
+int tda_cmp_bool(const void *lhs, const void *rhs, void *ctx);
+
 /* ========== char ========== */
 
 /// two char, as unsigned char whatever the target's signedness: the order strcmp gives
@@ -214,6 +221,13 @@ int tda_cmp_desc_f32(const void *lhs, const void *rhs, void *ctx);
 [[nodiscard]] TDA_API
 int tda_cmp_desc_f64(const void *lhs, const void *rhs, void *ctx);
 
+/* ========== bool ========== */
+
+/// tda_cmp_bool with its operands swapped
+/// @copydetails tda_cmp_desc_i8
+[[nodiscard]] TDA_API
+int tda_cmp_desc_bool(const void *lhs, const void *rhs, void *ctx);
+
 /* ========== char ========== */
 
 /// tda_cmp_char with its operands swapped
@@ -306,6 +320,13 @@ bool tda_eq_f32(const void *lhs, const void *rhs, void *ctx);
 /// @copydetails tda_eq_i8
 [[nodiscard]] TDA_API
 bool tda_eq_f64(const void *lhs, const void *rhs, void *ctx);
+
+/* ========== bool ========== */
+
+/// two bools, equal when both are false or both are true
+/// @copydetails tda_eq_i8
+[[nodiscard]] TDA_API
+bool tda_eq_bool(const void *lhs, const void *rhs, void *ctx);
 
 /* ========== char ========== */
 

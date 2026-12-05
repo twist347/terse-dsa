@@ -189,6 +189,10 @@ depend on the result, not on the kind of function:
   untouched otherwise. Propagate by hand —
   `tda_Status st = foo(…); if (TDA_STATUS_IS_ERR(st)) return st;` — or `goto fail` while
   resources are held, since C has no `defer` and a bare early return would leak them.
+- **Owning results.** A constructor or copy function that returns an owning value
+  through `out` requires storage that holds no live value of that type. Use `copy_assign`
+  to replace a live container with a copy. The mutator's own contract governs changes
+  to its target on failure.
 - **Never the inverse** (`T foo(args, tda_Status *st)`): a status out-param is silently
   ignorable, which is the "errors are optional" model this library rejects.
 - **Can't-fail ops return their value directly**, with no status: accessors such as
@@ -212,17 +216,16 @@ depend on the result, not on the kind of function:
 - **Test a status with `TDA_STATUS_IS_ERR`**, never against one cause. A minor may add a
   cause, and `TDA_STATUS_ERR_NO_MEM` already stands for an overflowing size as well as an
   exhausted allocator, for good: a size that overflows is a size no allocator gives.
-- **assert vs status.** `assert` is for programmer errors — broken preconditions like an
+- **Preconditions vs status.** Checks diagnose programmer errors, including an
   elem layout that is no type's, an allocator view with no hooks, `self != nullptr`,
   `out != nullptr`. Those are bugs, not runtime states. `tda_Status` is for
   data-dependent failures reachable from correct code: OOM, and `len * elem.size`
   overflow folded into `tda_layout_ckd_array` → `nullptr` → `TDA_STATUS_ERR_NO_MEM`.
   Never turn one of those into UB or an assert.
-- **`TDA_EXPECT` vs `assert`.** Use `TDA_EXPECT` for public preconditions whose breach
-  causes out-of-bounds access or UB: indices, ranges, layouts, allocator alignment and
-  forbidden `memcpy` overlap. `TDA_HARDENED` retains them in release. Invariants,
-  expensive checks and wrong-answer-only conditions stay plain `assert`. The debug
-  allocator reports its checks and aborts in every build.
+- **`TDA_EXPECT` vs `assert`.** Use `TDA_EXPECT` for cheap public preconditions whose
+  breach causes out-of-bounds access or UB. `TDA_HARDENED` keeps those checks active in
+  Release. Invariants, expensive checks and wrong-answer-only conditions stay plain
+  `assert`. See [runtime checks](contracts.md) for examples of current coverage.
 - **One shape for the checks.** A public function starts with `ASSERT_<TYPE>` for
   containers, `TDA_SPAN_ASSERT` for spans, assertions for required pointers and callbacks,
   then `TDA_EXPECT`, then expensive or wrong-answer-only assertions. Preserve parameter

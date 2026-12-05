@@ -10,6 +10,19 @@
   `TDA_LIST_FOR_EACH_INDEXED` bind a zero-based `size_t` index beside the elem or node.
   Mutable forms are included, and `TDA_LIST_FOR_EACH_INDEXED_SAFE` may remove the node it
   is on.
+- **Walks without an index for arrays and vectors.** `TDA_ARR_FOR_EACH_AS`,
+  `TDA_VEC_FOR_EACH_AS` and their mutable counterparts delegate to the span walks.
+- **Boolean comparators and hash.** `tda_cmp_bool`, `tda_cmp_desc_bool`, `tda_eq_bool`
+  and `tda_hash_bool` operate on pointers to `bool`.
+
+### Fixed
+
+- Indexed list walks evaluate the list expression before binding the loop variables.
+  An expression such as `&lists[i]` uses the caller's `i` even if the walk counts visits
+  under the same name.
+- List copy operations accept a one-elem span over the list's own elem.
+- Hardened builds check span alignment, element layout and data presence for nonempty
+  spans, including views built directly as struct values.
 
 ## 3.3.0 — 2026-11-05
 

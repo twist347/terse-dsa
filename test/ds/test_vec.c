@@ -1908,6 +1908,23 @@ static void test_to_span_of_empty_keeps_the_elem_layout() {
     tda_vec_deinit(&v);
 }
 
+static void test_for_each_reads_and_writes_the_vec() {
+    tda_Vec v = make_vec(4);
+
+    TDA_VEC_FOR_EACH_MUT_AS(int32_t, elem, &v) {
+        *elem += 10;
+    }
+
+    size_t n = 0;
+    TDA_VEC_FOR_EACH_AS(int32_t, elem, &v) {
+        TEST_ASSERT_EQUAL_INT32(10 + (int32_t) n, *elem);
+        ++n;
+    }
+    TEST_ASSERT_EQUAL_size_t(4, n);
+
+    tda_vec_deinit(&v);
+}
+
 static void test_for_each_indexed_reads_and_writes_the_vec() {
     tda_Vec v = make_vec(4);
 
@@ -2548,6 +2565,7 @@ int main() {
     RUN_TEST(test_to_span_follows_the_len_not_the_capacity);
     RUN_TEST(test_to_span_mut_writes_reach_the_vec);
     RUN_TEST(test_to_span_of_empty_keeps_the_elem_layout);
+    RUN_TEST(test_for_each_reads_and_writes_the_vec);
     RUN_TEST(test_for_each_indexed_reads_and_writes_the_vec);
 
     RUN_TEST(test_init_len_reports_size_overflow);

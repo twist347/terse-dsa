@@ -63,13 +63,14 @@ typedef struct {
 /// @{
 
 /// asserts what every view holds: 'data' set unless empty and on the elem's alignment,
-/// 'elem' a type's layout
+/// 'elem' a type's layout. These checks stay active under TDA_HARDENED.
 /// @param s the view, of either type; evaluated more than once, so pass a name, not a call
-///          or an expression with a side effect. Under NDEBUG it is not evaluated at all
-#define TDA_SPAN_ASSERT(s)                 \
-    (assert((s).data || (s).len == 0),     \
-     assert(tda_layout_is_type((s).elem)), \
-     assert(((uintptr_t) (s).data & ((s).elem.align - 1)) == 0))
+///          or an expression with a side effect. With NDEBUG alone it is not evaluated.
+#define TDA_SPAN_ASSERT(s)                                                \
+    (TDA_EXPECT(tda_layout_is_type((s).elem)),                             \
+     TDA_EXPECT((s).data                                                 \
+         ? ((uintptr_t) (s).data & ((s).elem.align - 1)) == 0              \
+         : (s).len == 0))
 
 /// @}
 
@@ -84,15 +85,14 @@ typedef struct {
 /// @bigo{1}
 [[nodiscard]]
 static inline tda_Span tda_span_from_data(const void *data, size_t len, tda_Layout elem) {
-    assert(data || len == 0);
-    assert(tda_layout_is_type(elem));
-    assert(((uintptr_t) data & (elem.align - 1)) == 0); // a misaligned T would be read through
-
-    return (tda_Span){
+    const tda_Span s = {
         .data = data,
         .len = len,
         .elem = elem
     };
+    TDA_SPAN_ASSERT(s);
+
+    return s;
 }
 
 /// tda_span_from_data, writable
@@ -103,15 +103,14 @@ static inline tda_Span tda_span_from_data(const void *data, size_t len, tda_Layo
 /// @bigo{1}
 [[nodiscard]]
 static inline tda_SpanMut tda_span_from_data_mut(void *data, size_t len, tda_Layout elem) {
-    assert(data || len == 0);
-    assert(tda_layout_is_type(elem));
-    assert(((uintptr_t) data & (elem.align - 1)) == 0); // a misaligned T would be read through
-
-    return (tda_SpanMut){
+    const tda_SpanMut s = {
         .data = data,
         .len = len,
         .elem = elem
     };
+    TDA_SPAN_ASSERT(s);
+
+    return s;
 }
 
 /// @}
@@ -251,8 +250,7 @@ static inline bool tda_span_overlap(tda_Span a, tda_Span b) {
     return pa < pb + tda_span_bytes(b) && pb < pa + tda_span_bytes(a);
 }
 
-/// whether two views are apart or the very same elems, the two cases an elementwise op
-/// such as tda_span_copy takes
+/// whether the views start at the same address or share no bytes
 /// @param a one view
 /// @param b the other
 /// @return true when they share no byte or start at the same one

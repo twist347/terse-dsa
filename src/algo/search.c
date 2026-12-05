@@ -2,6 +2,8 @@
 
 #include "tda/core/check.h"
 
+#include "internal/ptr.h"
+
 #include <assert.h>
 
 /* ========== internals ========== */
@@ -31,8 +33,9 @@ bool tda_span_find(tda_Span s, const void *key, tda_Eq eq, void *ctx, size_t *ou
     assert(eq);
     assert(out_idx);
 
+    // the span was checked above, and the loop bounds each index
     for (size_t i = 0; i < s.len; ++i) {
-        if (eq(tda_span_get(s, i), key, ctx)) {
+        if (eq(tda_byte_offset(s.data, s.elem.size, i), key, ctx)) {
             *out_idx = i;
             return true;
         }

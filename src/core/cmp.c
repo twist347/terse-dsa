@@ -84,6 +84,7 @@ DEFINE_INT_ALL(u64, uint64_t)
 
 DEFINE_INT_ALL(size, size_t)
 DEFINE_INT_ALL(ptrdiff, ptrdiff_t)
+DEFINE_INT_ALL(bool, bool)
 
 // char is a third type, distinct from signed and unsigned char, and its signedness is up
 // to the target. It is ordered as unsigned char on every target: the order strcmp gives

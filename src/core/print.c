@@ -67,8 +67,6 @@ int tda_fprint_f64(FILE *stream, const void *val, void *) {
 
 /* ========== bool ========== */
 
-// the one entry core/cmp and core/hash lack: for them u8 covers a bool, but a bool reads
-// better as a word than as a digit
 int tda_fprint_bool(FILE *stream, const void *val, void *) {
     assert(stream);
     assert(val);

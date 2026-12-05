@@ -429,7 +429,9 @@ void *tda_hmap_node_val_mut(tda_HMap *self, tda_HMapNode *node);
 /// @param val the value to copy in
 /// @param[out] out_is_new whether the key was absent; may be null, set only on success
 /// @retval TDA_STATUS_OK on success
-/// @retval TDA_STATUS_ERR_NO_MEM when a node or the bucket array cannot be allocated
+/// @retval TDA_STATUS_ERR_NO_MEM when a node or the bucket array cannot be allocated.
+///         The map retains its entries. A successful rehash can precede a refused node
+///         allocation and change the walk order.
 /// @bigo{1} expected, plus the amortized cost of growing
 [[nodiscard]] TDA_API
 tda_Status tda_hmap_insert(tda_HMap *self, const void *key, const void *val, bool *out_is_new);
@@ -439,8 +441,9 @@ tda_Status tda_hmap_insert(tda_HMap *self, const void *key, const void *val, boo
 /// @param keys the keys, of the map's key layout; the last value given for a key wins
 /// @param vals the values, of the map's value layout; asserts the same len as 'keys'
 /// @retval TDA_STATUS_OK on success
-/// @retval TDA_STATUS_ERR_NO_MEM when a node or the bucket array cannot be allocated;
-///         the pairs before the failing one stay inserted
+/// @retval TDA_STATUS_ERR_NO_MEM when a node or the bucket array cannot be allocated.
+///         Earlier pairs stay applied, including overwrites. The failing insertion
+///         may already have grown the bucket array.
 /// @bigo{n} expected, plus the amortized cost of growing
 [[nodiscard]] TDA_API
 tda_Status tda_hmap_extend(tda_HMap *self, tda_Span keys, tda_Span vals);
@@ -488,7 +491,9 @@ void tda_hmap_retain(tda_HMap *self, tda_EntryPred pred, void *ctx);
 /// @param val_if_absent the starting value for a missing key; ignored otherwise
 /// @param[out] out_node the entry either way, written only on TDA_STATUS_OK
 /// @retval TDA_STATUS_OK on success
-/// @retval TDA_STATUS_ERR_NO_MEM when a node or the bucket array cannot be allocated
+/// @retval TDA_STATUS_ERR_NO_MEM when a node or the bucket array cannot be allocated.
+///         The map retains its entries. A successful rehash can precede a refused node
+///         allocation and change the walk order.
 /// @bigo{1} expected; one hash and one walk, where a lookup then an insert does both
 ///          twice for a missing key
 [[nodiscard]] TDA_API

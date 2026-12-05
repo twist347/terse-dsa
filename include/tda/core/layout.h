@@ -58,7 +58,8 @@ static inline bool tda_layout_is_align(size_t align) {
 /// @bigo{1}
 [[nodiscard]]
 static inline bool tda_layout_is_type(tda_Layout layout) {
-    return tda_layout_is_align(layout.align) && layout.size > 0 && layout.size % layout.align == 0;
+    return tda_layout_is_align(layout.align) && layout.size > 0
+        && (layout.size & (layout.align - 1)) == 0;
 }
 
 /// whether the two describe the same block: equal sizes and equal alignments

@@ -512,6 +512,23 @@ static void test_to_span_of_empty_keeps_the_elem_layout() {
     tda_arr_deinit(&a);
 }
 
+static void test_for_each_reads_and_writes_the_arr() {
+    tda_Arr a = make_arr(4);
+
+    TDA_ARR_FOR_EACH_MUT_AS(int32_t, elem, &a) {
+        *elem += 10;
+    }
+
+    size_t n = 0;
+    TDA_ARR_FOR_EACH_AS(int32_t, elem, &a) {
+        TEST_ASSERT_EQUAL_INT32(10 + (int32_t) n, *elem);
+        ++n;
+    }
+    TEST_ASSERT_EQUAL_size_t(4, n);
+
+    tda_arr_deinit(&a);
+}
+
 static void test_for_each_indexed_reads_and_writes_the_arr() {
     tda_Arr a = make_arr(4);
 
@@ -1225,6 +1242,7 @@ int main() {
 
     RUN_TEST(test_to_span_matches_the_arr_shape);
     RUN_TEST(test_to_span_of_empty_keeps_the_elem_layout);
+    RUN_TEST(test_for_each_reads_and_writes_the_arr);
     RUN_TEST(test_for_each_indexed_reads_and_writes_the_arr);
 
     RUN_TEST(test_copy_inherits_the_source_allocator);

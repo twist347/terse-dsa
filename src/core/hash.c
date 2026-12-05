@@ -98,7 +98,9 @@ tda_Hash tda_hash_f64(const void *val, void *) {
     return hash_mix_u64(bits);
 }
 
-/* ========== char ========== */
+/* ========== bool and char ========== */
+
+DEFINE_HASH_INT(bool, bool)
 
 // read as unsigned char, not as char: the byte is the same either way, but char's
 // signedness is the target's business and would otherwise leak into the hash: the same

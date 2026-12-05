@@ -744,6 +744,19 @@ static inline tda_Vec *tda_vec_typed_mut_(tda_Vec *self, [[maybe_unused]] tda_La
 #define TDA_VEC_GET_MUT_AS(T, self, idx) \
     ((typeof(T) *) tda_vec_get_mut(TDA_VEC_TYPED_(T, self), (idx)))
 
+/// walks the vec front to back, binding 'elem' to each elem in turn
+/// @param T the elem type
+/// @param elem the name of the loop variable, a const T *
+/// @param self the vec, evaluated once
+/// @bigo{n} for the whole walk
+#define TDA_VEC_FOR_EACH_AS(T, elem, self) \
+    TDA_SPAN_FOR_EACH_AS(T, elem, tda_vec_to_span((self)))
+
+/// the same walk over elems that may be written through
+/// @copydetails TDA_VEC_FOR_EACH_AS
+#define TDA_VEC_FOR_EACH_MUT_AS(T, elem, self) \
+    TDA_SPAN_FOR_EACH_MUT_AS(T, elem, tda_vec_to_span_mut((self)))
+
 /// walks the vec front to back, binding 'idx' and 'elem' to each position in turn
 /// @param T the elem type
 /// @param idx the name of the zero-based index, a size_t

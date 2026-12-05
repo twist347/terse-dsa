@@ -100,6 +100,9 @@ static void test_hash_agrees_with_equality_for_every_width() {
 
     TEST_ASSERT_EQUAL_UINT64(tda_hash_u32(&(uint32_t){32}, nullptr), tda_hash_u32(&(uint32_t){32}, nullptr));
     TEST_ASSERT_NOT_EQUAL_UINT64(tda_hash_u32(&(uint32_t){32}, nullptr), tda_hash_u32(&(uint32_t){33}, nullptr));
+
+    TEST_ASSERT_EQUAL_UINT64(tda_hash_bool(&(bool){true}, nullptr), tda_hash_bool(&(bool){true}, nullptr));
+    TEST_ASSERT_NOT_EQUAL_UINT64(tda_hash_bool(&(bool){true}, nullptr), tda_hash_bool(&(bool){false}, nullptr));
 }
 
 /* ========== quality ========== */

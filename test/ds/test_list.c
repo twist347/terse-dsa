@@ -1284,6 +1284,35 @@ static void test_for_each_indexed_safe_may_remove_the_node_it_is_on() {
     tda_list_deinit(&l);
 }
 
+static void test_indexed_walks_evaluate_the_list_before_binding_the_index() {
+    tda_List lists[2] = {make_list(1), make_list(2)};
+    const size_t idx = 1;
+
+    size_t visits = 0;
+    TDA_LIST_FOR_EACH_INDEXED(idx, node, &lists[idx]) {
+        TEST_ASSERT_EQUAL_size_t(visits, idx);
+        TEST_ASSERT_EQUAL_PTR(node_at(&lists[1], visits), node);
+        ++visits;
+    }
+    TEST_ASSERT_EQUAL_size_t(2, visits);
+
+    TDA_LIST_FOR_EACH_INDEXED_MUT(idx, node, &lists[idx]) {
+        *TDA_LIST_NODE_ELEM_MUT_AS(int32_t, &lists[1], node) += (int32_t) idx + 10;
+    }
+    assert_elems(&lists[idx], (int32_t[]){10, 12}, 2);
+
+    TDA_LIST_FOR_EACH_INDEXED_SAFE(idx, node, &lists[idx]) {
+        TEST_ASSERT_LESS_THAN_size_t(2, idx);
+        TEST_ASSERT_EQUAL_PTR(tda_list_front_node(&lists[1]), node);
+        tda_list_remove_node(&lists[1], node);
+    }
+    assert_elems(&lists[idx], nullptr, 0);
+    assert_elems(&lists[0], (int32_t[]){0}, 1);
+
+    tda_list_deinit(&lists[0]);
+    tda_list_deinit(&lists[1]);
+}
+
 // the walk steps from the node after the body, so the body may drop the one after it:
 // dropping each node's equal neighbour leaves one of every run
 static void test_for_each_mut_may_remove_another_node() {
@@ -1871,6 +1900,23 @@ static void test_copy_from_span_keeps_the_nodes() {
 
     assert_same_nodes(&l, before, 3);
     TEST_ASSERT_EQUAL_INT32(7, *TDA_LIST_NODE_ELEM_AS(int32_t, &l, before[0]));
+
+    tda_list_deinit(&l);
+}
+
+static void test_copy_to_and_from_a_span_over_the_only_elem() {
+    tda_List l = {};
+    TDA_TEST_OK(TDA_LIST_OF(int32_t, tda_al_default(), &l, 42));
+
+    int32_t *elem = TDA_LIST_FRONT_MUT_AS(int32_t, &l);
+    const tda_SpanMut span = TDA_SPAN_FROM_DATA_MUT(int32_t, elem, 1);
+
+    tda_list_copy_to_span(&l, span);
+    TEST_ASSERT_EQUAL_INT32(42, *elem);
+
+    tda_list_copy_from_span(&l, tda_span_mut_to_span(span));
+    TEST_ASSERT_EQUAL_PTR(elem, TDA_LIST_FRONT_AS(int32_t, &l));
+    TEST_ASSERT_EQUAL_INT32(42, *elem);
 
     tda_list_deinit(&l);
 }
@@ -2492,6 +2538,7 @@ int main() {
     RUN_TEST(test_for_each_indexed_counts_positions_and_stops_at_a_break);
     RUN_TEST(test_for_each_indexed_mut_writes_through_every_position);
     RUN_TEST(test_for_each_indexed_safe_may_remove_the_node_it_is_on);
+    RUN_TEST(test_indexed_walks_evaluate_the_list_before_binding_the_index);
     RUN_TEST(test_for_each_mut_may_remove_another_node);
     RUN_TEST(test_for_each_safe_may_remove_the_node_it_is_on);
 
@@ -2534,6 +2581,7 @@ int main() {
     RUN_TEST(test_copy_to_span_of_empty_writes_nothing);
     RUN_TEST(test_copy_from_span_overwrites_every_elem);
     RUN_TEST(test_copy_from_span_keeps_the_nodes);
+    RUN_TEST(test_copy_to_and_from_a_span_over_the_only_elem);
     RUN_TEST(test_the_copy_reaches_algo_and_comes_back);
     RUN_TEST(test_push_back_reports_an_exhausted_arena);
     RUN_TEST(test_push_front_reports_an_exhausted_arena);

@@ -129,6 +129,16 @@ tda_Hash tda_hash_f64(const void *val, void *ctx);
 
 /// @}
 
+/// @name bool
+/// @{
+
+/// a bool, hashed as its value 0 or 1
+/// @copydetails tda_hash_i8
+[[nodiscard]] TDA_API
+tda_Hash tda_hash_bool(const void *val, void *ctx);
+
+/// @}
+
 /// @name char
 /// @{
 

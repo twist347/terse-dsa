@@ -32,7 +32,7 @@ option(TDA_BUILD_SHARED "Build tda as a shared library" ${PROJECT_IS_TOP_LEVEL})
 option(TDA_BUILD_TEST "Build unit tests" ${PROJECT_IS_TOP_LEVEL})
 option(TDA_BUILD_EXAMPLE "Build the examples the reference quotes" ${PROJECT_IS_TOP_LEVEL})
 option(TDA_BUILD_BENCH "Build the benchmarks" OFF)
-option(TDA_HARDENED "Keep the bounds and emptiness checks in release builds" OFF)
+option(TDA_HARDENED "Keep TDA_EXPECT precondition checks in release builds" OFF)
 
 set(TDA_WARNINGS
         $<$<C_COMPILER_ID:GNU,Clang,AppleClang>:-Wall;-Wextra;-Wpedantic>

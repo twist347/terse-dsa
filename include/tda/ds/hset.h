@@ -337,7 +337,9 @@ const void *tda_hset_node_key(const tda_HSet *self, const tda_HSetNode *node);
 ///            points at memory, such as a string, is then the caller's to free
 /// @param[out] out_is_new whether the key was absent; may be null, set only on success
 /// @retval TDA_STATUS_OK on success
-/// @retval TDA_STATUS_ERR_NO_MEM when a node or the bucket array cannot be allocated
+/// @retval TDA_STATUS_ERR_NO_MEM when a node or the bucket array cannot be allocated.
+///         The set retains its keys. A successful rehash can precede a refused node
+///         allocation and change the walk order.
 /// @bigo{1} expected, plus the amortized cost of growing
 [[nodiscard]] TDA_API
 tda_Status tda_hset_insert(tda_HSet *self, const void *key, bool *out_is_new);
@@ -346,8 +348,9 @@ tda_Status tda_hset_insert(tda_HSet *self, const void *key, bool *out_is_new);
 /// @param self the set
 /// @param src the keys, of the set's key layout
 /// @retval TDA_STATUS_OK on success
-/// @retval TDA_STATUS_ERR_NO_MEM when a node or the bucket array cannot be allocated;
-///         the keys before the failing one stay inserted
+/// @retval TDA_STATUS_ERR_NO_MEM when a node or the bucket array cannot be allocated.
+///         The keys before the failing one stay inserted. The failing insertion may
+///         already have grown the bucket array.
 /// @bigo{n} expected, plus the amortized cost of growing
 [[nodiscard]] TDA_API
 tda_Status tda_hset_extend(tda_HSet *self, tda_Span src);
@@ -455,8 +458,9 @@ void tda_hset_difference(tda_HSet *self, const tda_HSet *other);
 /// @param[in,out] self the set written into
 /// @param other as in tda_hset_union; 'self' empties the set
 /// @retval TDA_STATUS_OK on success
-/// @retval TDA_STATUS_ERR_NO_MEM when a node or the bucket array cannot be allocated;
-///         'self' is left partly updated
+/// @retval TDA_STATUS_ERR_NO_MEM when a node or the bucket array cannot be allocated.
+///         Earlier membership changes stay in effect. Retrying with the same 'other'
+///         applies those changes again and can undo them.
 /// @bigo{m} expected over the m keys and the buckets of 'other', plus the amortized
 ///         cost of growing
 [[nodiscard]] TDA_API

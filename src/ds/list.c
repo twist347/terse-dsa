@@ -656,6 +656,11 @@ void tda_list_copy_to_span(const tda_List *self, tda_SpanMut dst) {
     TDA_EXPECT(tda_layout_eq(self->elem_, dst.elem));
     TDA_EXPECT(dst.len == self->len_);
 
+    if (self->len_ == 1) {
+        memmove(dst.data, elem_of(self, self->head_), self->elem_.size);
+        return;
+    }
+
     size_t i = 0;
     for (const tda_ListNode *node = self->head_; node; node = node->next, ++i) {
         memcpy(tda_byte_offset_mut(dst.data, self->elem_.size, i), elem_of(self, node), self->elem_.size);
@@ -667,6 +672,11 @@ void tda_list_copy_from_span(tda_List *self, tda_Span src) {
     TDA_SPAN_ASSERT(src);
     TDA_EXPECT(tda_layout_eq(self->elem_, src.elem));
     TDA_EXPECT(src.len == self->len_);
+
+    if (self->len_ == 1) {
+        memmove(elem_of_mut(self, self->head_), src.data, self->elem_.size);
+        return;
+    }
 
     size_t i = 0;
     for (tda_ListNode *node = self->head_; node; node = node->next, ++i) {
